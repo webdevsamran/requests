@@ -28,6 +28,7 @@ from requests.compat import (
     getproxies,
     is_urllib3_1,
     urlparse,
+    urlunparse,
 )
 from requests.cookies import cookiejar_from_dict, morsel_to_cookie
 from requests.exceptions import (
@@ -446,6 +447,31 @@ class TestRequests:
         r = s.get(httpbin("cookies"), cookies=cj)
         # Make sure the cookie was sent
         assert r.json()["cookies"]["foo"] == "bar"
+
+    def test_cookie_sent_with_url_credentials(self, httpbin):
+        """Tests that cookies are still matched and sent when the URL contains
+        embedded credentials (e.g. http://user:pass@host/...).
+
+        See GH #7605
+        """
+        s = requests.session()
+        base_url = httpbin("cookies")
+        parsed = urlparse(base_url)
+        # Construct URL with embedded auth
+        url_with_auth = urlunparse(
+            [
+                parsed.scheme,
+                f"user:pass@{parsed.netloc}",
+                parsed.path,
+                parsed.params,
+                parsed.query,
+                parsed.fragment,
+            ]
+        )
+        s.cookies.set("test_cookie", "secret_value", domain=parsed.hostname, path="/")
+        r = s.get(url_with_auth)
+        assert r.json()["cookies"]["test_cookie"] == "secret_value"
+        assert "Basic " in r.request.headers.get("Authorization", "")
 
     def test_cookielib_cookiejar_on_redirect(self, httpbin):
         """Tests resolve_redirect doesn't fail when merging cookies

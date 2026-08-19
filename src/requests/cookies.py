@@ -52,19 +52,22 @@ class MockRequest:
         return self.type
 
     def get_host(self) -> str:
-        return urlparse(self._r.url).netloc
+        return urlparse(self._r.url).netloc.rpartition("@")[-1]
 
     def get_origin_req_host(self) -> str:
         return self.get_host()
 
     def get_full_url(self) -> str:
         # Only return the response's URL if the user hadn't set the Host
-        # header
-        if not self._r.headers.get("Host"):
-            return self._r.url
-        # If they did set it, retrieve it and reconstruct the expected domain
-        host = to_native_string(self._r.headers["Host"], encoding="utf-8")
+        # header and URL has no embedded credentials
         parsed = urlparse(self._r.url)
+        if self._r.headers.get("Host"):
+            host = to_native_string(self._r.headers["Host"], encoding="utf-8")
+        elif "@" in parsed.netloc:
+            host = parsed.netloc.rpartition("@")[-1]
+        else:
+            return self._r.url
+
         # Reconstruct the URL as we expect it
         return urlunparse(
             [
