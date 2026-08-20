@@ -977,14 +977,14 @@ class TestRequests:
 
     def test_invalid_ssl_certificate_files(self, httpbin_secure):
         INVALID_PATH = "/garbage"
-        with pytest.raises(IOError) as e:
+        with pytest.raises(FileNotFoundError) as e:
             requests.get(httpbin_secure(), cert=INVALID_PATH)
         assert (
             str(e.value)
             == f"Could not find the TLS certificate file, invalid path: {INVALID_PATH}"
         )
 
-        with pytest.raises(IOError) as e:
+        with pytest.raises(FileNotFoundError) as e:
             requests.get(httpbin_secure(), cert=(".", INVALID_PATH))
         assert str(e.value) == (
             f"Could not find the TLS key file, invalid path: {INVALID_PATH}"
