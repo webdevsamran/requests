@@ -1107,10 +1107,13 @@ If you specify a single value for the timeout, like this::
 
     r = requests.get('https://github.com', timeout=5)
 
-The timeout value will be applied to both the ``connect`` and the ``read``
-timeouts. Specify a tuple if you would like to set the values separately::
+The timeout value will be applied to **both** the ``connect`` and the ``read``
+timeouts. To set the two timeouts independently, pass a ``(connect, read)``
+tuple::
 
     r = requests.get('https://github.com', timeout=(3.05, 27))
+
+The first element is the connect timeout and the second is the read timeout.
 
 If the remote server is very slow, you can tell Requests to wait forever for
 a response, by passing None as a timeout value and then retrieving a cup of

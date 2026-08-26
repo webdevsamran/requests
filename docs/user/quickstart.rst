@@ -548,6 +548,19 @@ to hang indefinitely::
     received on the underlying socket for ``timeout`` seconds). If no timeout is specified explicitly, requests do
     not time out.
 
+When you pass a single float, that value applies to **both** the connect
+timeout (time to establish the TCP connection) and the read timeout (time to
+wait for the first byte from the server)::
+
+    >>> requests.get('https://github.com/', timeout=5)
+
+To set the two timeouts independently, pass a ``(connect, read)`` tuple::
+
+    >>> requests.get('https://github.com/', timeout=(3.05, 27))
+
+See :ref:`timeouts` in the Advanced Usage guide for the full details,
+including how to opt out of timeouts entirely with ``timeout=None``.
+
 
 Errors and Exceptions
 ---------------------
